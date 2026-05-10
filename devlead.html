@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEVLEAD — CRM</title>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;src:local('Inter'),local('Inter-Regular');font-display:swap}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;src:local('JetBrains Mono'),local('JetBrainsMono-Regular');font-display:swap}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#0d0d16;--bg3:#111120;
+  --glass:rgba(255,255,255,0.03);--glass2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --violet:#7c3aed;--violet2:#6d28d9;--vglow:rgba(124,58,237,0.2);
+  --lime:#a3e635;--lime2:#84cc16;--lglow:rgba(163,230,53,0.15);
+  --text:#f8fafc;--text2:#94a3b8;--text3:#475569;--text4:#1e293b;
+  --red:#ef4444;--orange:#f97316;--blue:#3b82f6;--teal:#14b8a6;--green:#22c55e;
+  --r:12px;--rs:8px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;font-size:14px;line-height:1.5}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:3px}
+
+/* SIDEBAR */
+.sidebar{width:216px;min-width:216px;background:linear-gradient(180deg,#0c0c18 0%,#09090f 100%);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:10}
+.s-logo{padding:22px 18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.s-logo-mark{width:30px;height:30px;background:linear-gradient(135deg,var(--violet),#4c1d95);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.s-logo-text{font-size:17px;font-weight:800;letter-spacing:-.5px}
+.s-logo-text span{color:var(--lime)}
+.s-nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+.s-label{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;padding:10px 10px 3px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs);cursor:pointer;transition:all .15s;color:var(--text2);font-size:13px;font-weight:500;border:1px solid transparent;white-space:nowrap}
+.ni:hover{background:var(--glass2);color:var(--text)}
+.ni.active{background:linear-gradient(135deg,rgba(124,58,237,.14),rgba(109,40,217,.07));border-color:rgba(124,58,237,.35);color:var(--text)}
+.ni.active .ni-ico{color:var(--violet)}
+.ni-ico{width:16px;height:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ni-badge{margin-left:auto;background:var(--violet);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+.ni-badge.g{background:var(--lime);color:#0a0a0f}
+.s-foot{padding:10px 8px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.s-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.s-av-info{flex:1;overflow:hidden}
+.s-av-name{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-av-role{font-size:10px;color:var(--text3)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:54px;min-height:54px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;background:rgba(10,10,15,.85);backdrop-filter:blur(12px);z-index:5}
+.topbar-title{font-size:14px;font-weight:700}
+.topbar-sub{font-size:12px;color:var(--text3)}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.content{flex:1;overflow-y:auto;padding:22px}
+.section{display:none}.section.active{display:block}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rs);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;border:none;outline:none;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+.btn-p{background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;box-shadow:0 2px 12px rgba(124,58,237,.3)}
+.btn-p:hover{box-shadow:0 4px 20px rgba(124,58,237,.5);transform:translateY(-1px)}
+.btn-l{background:var(--lime);color:#0a0a0f;font-weight:700}
+.btn-l:hover{box-shadow:0 4px 16px rgba(163,230,53,.35);transform:translateY(-1px)}
+.btn-g{background:var(--glass);border:1px solid var(--border);color:var(--text2)}
+.btn-g:hover{background:var(--glass2);color:var(--text)}
+.btn-d{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--red)}
+.btn-d:hover{background:rgba(239,68,68,.18)}
+.btn-sm{padding:5px 10px;font-size:11.5px}
+.btn-ico{padding:6px;border-radius:var(--rs)}
+
+/* CARDS */
+.card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:18px;backdrop-filter:blur(8px)}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px}
+.kpi{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;cursor:default}
+.kpi:hover{border-color:rgba(124,58,237,.3);transform:translateY(-1px)}
+.kpi::after{content:'';position:absolute;top:-10px;right:-10px;width:60px;height:60px;border-radius:50%;filter:blur(22px);opacity:.5}
+.kpi.v::after{background:var(--violet)}.kpi.l::after{background:var(--lime)}.kpi.b::after{background:var(--blue)}.kpi.o::after{background:var(--orange)}.kpi.t::after{background:var(--teal)}.kpi.r::after{background:var(--red)}
+.kpi-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px}
+.kpi-val{font-size:26px;font-weight:800;line-height:1;margin-bottom:4px}
+.kpi-trend{font-size:11px;font-weight:500}.kpi-trend.up{color:var(--lime)}.kpi-trend.dn{color:var(--red)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:600}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.b-new{background:rgba(124,58,237,.12);color:#a78bfa}
+.b-contacted{background:rgba(59,130,246,.12);color:#60a5fa}
+.b-qualified{background:rgba(20,184,166,.12);color:#2dd4bf}
+.b-proposal{background:rgba(249,115,22,.12);color:#fb923c}
+.b-won{background:rgba(163,230,53,.12);color:var(--lime)}
+.b-lost{background:rgba(239,68,68,.08);color:#f87171}
+.b-active{background:rgba(163,230,53,.12);color:var(--lime)}
+
+.src{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:500}
+.src-meta{background:rgba(24,119,242,.12);color:#60a5fa}
+.src-google{background:rgba(234,67,53,.1);color:#f87171}
+.src-sito{background:rgba(124,58,237,.1);color:#a78bfa}
+.src-referral{background:rgba(163,230,53,.1);color:var(--lime)}
+.src-linkedin{background:rgba(10,102,194,.15);color:#60a5fa}
+.src-email{background:rgba(20,184,166,.1);color:#2dd4bf}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);padding:9px 13px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+tbody tr:hover{background:var(--glass2)}
+tbody tr.sel{background:rgba(124,58,237,.07)}
+tbody td{padding:11px 13px;font-size:13px;color:var(--text2)}
+td.tdn{color:var(--text);font-weight:600}
+
+/* FILTERS */
+.fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.srch{display:flex;align-items:center;gap:7px;background:var(--glass);border:1px solid var(--border);border-radius:var(--rs);padding:7px 11px;flex:1;min-width:180px;max-width:280px;transition:border-color .2s}
+.srch:focus-within{border-color:var(--violet)}
+.srch input{background:none;border:none;outline:none;color:var(--text);font-size:13px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;width:100%}
+.srch input::placeholder{color:var(--text3)}
+select.fsel{background:var(--glass);border:1px solid var(--border);border-radius:var(--rs);padding:7px 28px 7px 11px;color:var(--text2);font-size:12.5px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;transition:border-color .2s}
+select.fsel:focus{border-color:var(--violet)}
+select.fsel option{background:#1a1a2e;color:var(--text)}
+
+/* SCORE */
+.score-wrap{display:flex;align-items:center;gap:6px}
+.score-bar{flex:1;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--violet),var(--lime))}
+.score-n{font-size:11px;font-weight:700;color:var(--text2);min-width:22px;text-align:right}
+
+/* KANBAN */
+.kb-board{display:flex;gap:12px;height:calc(100vh - 160px);overflow-x:auto;padding-bottom:12px}
+.kb-col{min-width:230px;width:230px;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden;transition:border-color .2s}
+.kb-col.over{border-color:var(--violet);background:rgba(124,58,237,.04)}
+.kb-head{padding:12px 12px 9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.kb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.kb-title{font-size:12px;font-weight:700;flex:1}
+.kb-cnt{background:rgba(255,255,255,.06);border-radius:10px;padding:1px 6px;font-size:10.5px;font-weight:600;color:var(--text3)}
+.kb-cards{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:7px;min-height:60px}
+.kb-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);padding:11px;cursor:grab;transition:all .15s;user-select:none}
+.kb-card:hover{border-color:rgba(124,58,237,.3);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.kb-card.dragging{opacity:.35}
+.kb-card-name{font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:3px}
+.kb-card-co{font-size:11px;color:var(--text3);margin-bottom:8px}
+.kb-card-foot{display:flex;align-items:center;justify-content:space-between}
+
+/* AUTOMATION EDITOR */
+.auto-wrap{display:flex;gap:14px;height:calc(100vh - 160px)}
+.auto-list{width:210px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.auto-item{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .15s}
+.auto-item:hover,.auto-item.sel{border-color:rgba(124,58,237,.4);background:rgba(124,58,237,.05)}
+.auto-item.sel{border-color:var(--violet)}
+.auto-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.auto-meta{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.auto-toggle{width:32px;height:18px;border-radius:9px;position:relative;cursor:pointer;border:none;flex-shrink:0;transition:background .2s;margin-left:auto}
+.auto-toggle.on{background:var(--lime)}.auto-toggle.off{background:rgba(255,255,255,.1)}
+.auto-toggle::after{content:'';position:absolute;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}
+.auto-toggle.on::after{left:16px}.auto-toggle.off::after{left:2px}
+.auto-editor{flex:1;display:flex;gap:14px}
+.auto-canvas{flex:1;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);overflow-y:auto;padding:24px;display:flex;flex-direction:column;align-items:center}
+.auto-props{width:230px;flex-shrink:0;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:16px;overflow-y:auto}
+.flow-node{width:220px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .15s;flex-shrink:0}
+.flow-node:hover{border-color:rgba(124,58,237,.35)}
+.flow-node.sel-node{border-color:var(--violet);box-shadow:0 0 0 2px var(--vglow)}
+.fn-head{padding:9px 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.fn-ico{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.fn-info{flex:1}
+.fn-type{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3)}
+.fn-label{font-size:12.5px;font-weight:700;color:var(--text)}
+.fn-body{padding:9px 13px;font-size:11.5px;color:var(--text3)}
+.fn-del{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:5px;transition:color .15s}
+.fn-del:hover{color:var(--red)}
+.conn{display:flex;flex-direction:column;align-items:center;height:28px;justify-content:center}
+.conn-line{width:1px;flex:1;background:rgba(124,58,237,.3)}
+.conn-arrow{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid rgba(124,58,237,.5)}
+.add-node-btn{width:26px;height:26px;border-radius:50%;background:rgba(124,58,237,.12);border:1px dashed rgba(124,58,237,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--violet);font-size:16px;line-height:1;transition:all .15s;flex-shrink:0}
+.add-node-btn:hover{background:rgba(124,58,237,.22);border-style:solid}
+.palette-btn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--rs);border:1px solid var(--border);background:var(--glass);cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);transition:all .15s;width:100%}
+.palette-btn:hover{background:var(--glass2);border-color:rgba(124,58,237,.3);color:var(--text)}
+.nt-trigger{border-color:rgba(124,58,237,.3)!important;background:rgba(124,58,237,.08)!important;color:#a78bfa!important}
+.nt-condition{border-color:rgba(249,115,22,.3)!important;background:rgba(249,115,22,.07)!important;color:#fb923c!important}
+.nt-email{border-color:rgba(59,130,246,.3)!important;background:rgba(59,130,246,.07)!important;color:#60a5fa!important}
+.nt-whatsapp{border-color:rgba(34,197,94,.3)!important;background:rgba(34,197,94,.07)!important;color:#4ade80!important}
+.nt-update{border-color:rgba(20,184,166,.3)!important;background:rgba(20,184,166,.07)!important;color:#2dd4bf!important}
+.nt-delay{border-color:rgba(234,179,8,.3)!important;background:rgba(234,179,8,.07)!important;color:#facc15!important}
+
+/* DETAIL PANEL */
+.dp{position:fixed;top:0;right:-500px;width:460px;height:100vh;background:#0c0c18;border-left:1px solid var(--border);z-index:100;transition:right .3s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;overflow:hidden;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.dp.open{right:0}
+.dp-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.dp-body{flex:1;overflow-y:auto;padding:18px 20px}
+.dp-field{margin-bottom:14px}
+.dp-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:4px}
+.dp-val{font-size:13px;color:var(--text)}
+.dp-sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);padding:12px 0 8px;border-top:1px solid var(--border);margin-top:4px}
+
+/* CHAT */
+.chat-btn{position:fixed;bottom:22px;right:22px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--violet),#4c1d95);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(124,58,237,.5);z-index:200;transition:all .2s;font-size:22px}
+.chat-btn:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(124,58,237,.7)}
+.chat-w{position:fixed;bottom:82px;right:22px;width:360px;background:#0d0d1a;border:1px solid rgba(124,58,237,.22);border-radius:18px;display:flex;flex-direction:column;z-index:199;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);transform-origin:bottom right;transition:all .28s cubic-bezier(.16,1,.3,1);transform:scale(.9);opacity:0;pointer-events:none;max-height:520px}
+.chat-w.open{transform:scale(1);opacity:1;pointer-events:all}
+.chat-hd{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.chat-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--lime2));display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.chat-status-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 5px var(--lime)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:320px}
+.cmsg{max-width:85%;animation:mi .2s ease-out}
+@keyframes mi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cmsg.user{align-self:flex-end}
+.cmsg.user .cb{background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;border-radius:14px 14px 3px 14px;padding:8px 13px;font-size:12.5px;line-height:1.45}
+.cmsg.bot .cb{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);border-radius:14px 14px 14px 3px;padding:8px 13px;font-size:12.5px;line-height:1.5}
+.cmsg.bot .cb strong{color:var(--lime)}.cmsg.bot .cb em{color:#a78bfa;font-style:normal}
+.chat-in{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:7px;flex-shrink:0}
+.cinput{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:7px 11px;color:var(--text);font-size:12.5px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;outline:none;transition:border-color .2s}
+.cinput:focus{border-color:var(--violet)}
+.cinput::placeholder{color:var(--text3)}
+.csend{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:#fff;font-size:14px;flex-shrink:0}
+.csend:hover{transform:scale(1.05);box-shadow:0 2px 10px rgba(124,58,237,.4)}
+.csend:disabled{opacity:.4;cursor:not-allowed}
+.typing-dot{width:34px;height:22px;display:flex;align-items:center;justify-content:center;gap:4px}
+.typing-dot span{width:5px;height:5px;border-radius:50%;background:var(--text3);animation:td 1s infinite}.typing-dot span:nth-child(2){animation-delay:.15s}.typing-dot span:nth-child(3){animation-delay:.3s}
+@keyframes td{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* AGENTS */
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.agent-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:18px;display:flex;gap:14px;transition:all .15s}
+.agent-card:hover{border-color:rgba(124,58,237,.3);transform:translateY(-1px)}
+.ag-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.ag-name{font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:2px}
+.ag-email{font-size:11.5px;color:var(--text3);margin-bottom:10px}
+.ag-stats{display:flex;gap:14px}
+.ag-stat-v{font-size:17px;font-weight:800;color:var(--text)}
+.ag-stat-l{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.mo.open{opacity:1;pointer-events:all}
+.mo-box{background:#0f0f1c;border:1px solid var(--border);border-radius:16px;padding:26px;width:460px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.7);transform:scale(.96);transition:transform .2s}
+.mo.open .mo-box{transform:scale(1)}
+.mo-title{font-size:15px;font-weight:700;margin-bottom:18px}
+.form-g{margin-bottom:13px}
+.form-lbl{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:5px}
+.form-inp{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--rs);padding:8px 11px;color:var(--text);font-size:13px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;outline:none;transition:border-color .2s}
+.form-inp:focus{border-color:var(--violet)}
+
+/* MISC */
+.divider{height:1px;background:var(--border);margin:14px 0}
+.flex{display:flex;align-items:center}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.jb{justify-content:space-between}
+.mb-4{margin-bottom:4px}.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}.mb-20{margin-bottom:20px}.mb-22{margin-bottom:22px}
+.text-2{color:var(--text2)}.text-3{color:var(--text3)}.text-lime{color:var(--lime)}.text-v{color:var(--violet)}
+.fw7{font-weight:700}.fw6{font-weight:600}.ts{font-size:13px}.txs{font-size:11.5px}.txxs{font-size:10.5px}
+.sec-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.sec-title{font-size:15px;font-weight:800}
+.sec-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--violet);border-radius:50%;animation:sp .6s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.act-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)}
+.act-item:last-child{border:none}
+.act-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.act-txt{flex:1;font-size:12.5px;color:var(--text2);line-height:1.4}
+.act-time{font-size:11px;color:var(--text3);white-space:nowrap}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;text-align:center;color:var(--text3)}
+.empty-ico{font-size:40px;margin-bottom:12px}
+.empty-t{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="s-logo">
+    <div class="s-logo-mark">DL</div>
+    <div class="s-logo-text">DEV<span>LEAD</span></div>
+  </div>
+  <nav class="s-nav">
+    <div class="s-label">Panoramica</div>
+    <div class="ni active" data-s="dashboard" onclick="nav('dashboard')">
+      <div class="ni-ico">⬡</div> Dashboard
+      <span class="ni-badge g" id="nb-urgent">3</span>
+    </div>
+    <div class="s-label">Gestione</div>
+    <div class="ni" data-s="pipeline" onclick="nav('pipeline')">
+      <div class="ni-ico">▦</div> Pipeline
+    </div>
+    <div class="ni" data-s="leads" onclick="nav('leads')">
+      <div class="ni-ico">◈</div> Leads
+      <span class="ni-badge" id="nb-leads">24</span>
+    </div>
+    <div class="ni" data-s="contacts" onclick="nav('contacts')">
+      <div class="ni-ico">◎</div> Rubrica
+    </div>
+    <div class="s-label">Marketing</div>
+    <div class="ni" data-s="meta" onclick="nav('meta')">
+      <div class="ni-ico">◉</div> Meta Ads
+    </div>
+    <div class="ni" data-s="google" onclick="nav('google')">
+      <div class="ni-ico">◌</div> Google Ads
+    </div>
+    <div class="ni" data-s="brief" onclick="nav('brief')">
+      <div class="ni-ico">✦</div> Daily Brief
+    </div>
+    <div class="s-label">Sistema</div>
+    <div class="ni" data-s="automations" onclick="nav('automations')">
+      <div class="ni-ico">⟳</div> Automazioni
+    </div>
+    <div class="ni" data-s="agents" onclick="nav('agents')">
+      <div class="ni-ico">◑</div> Agenti
+    </div>
+    <div class="ni" data-s="logs" onclick="nav('logs')">
+      <div class="ni-ico">≡</div> Logs
+    </div>
+  </nav>
+  <div class="s-foot">
+    <div class="s-av" style="background:linear-gradient(135deg,#7c3aed,#3b82f6)">AD</div>
+    <div class="s-av-info">
+      <div class="s-av-name">Alessandro De Luca</div>
+      <div class="s-av-role">Admin</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title" id="tb-title">Dashboard</div>
+      <div class="topbar-sub" id="tb-sub">Benvenuto, Alessandro</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-g btn-sm" onclick="openModal('lead')">+ Nuova Lead</button>
+      <button class="btn btn-p btn-sm" onclick="openModal('agent')">+ Agente</button>
+    </div>
+  </header>
+  <div class="content" id="content">
+
+    <!-- DASHBOARD -->
+    <section class="section active" id="sec-dashboard">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="grid2 mb-22">
+        <div class="card">
+          <div class="flex jb mb-12"><span class="fw7">Lead per Fonte</span><span class="txs text-3">Ultimi 30gg</span></div>
+          <canvas id="chart-fonte" height="150"></canvas>
+        </div>
+        <div class="card">
+          <div class="flex jb mb-12"><span class="fw7">Attività Recente</span><button class="btn btn-g btn-sm">Vedi tutto</button></div>
+          <div id="activity-feed"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="flex jb mb-12"><span class="fw7">Top Lead Calde</span><span class="txs text-3">Per score</span></div>
+          <div id="hot-leads"></div>
+        </div>
+        <div class="card">
+          <div class="flex jb mb-12"><span class="fw7">Regioni Attive</span><span class="txs text-3">Per volume</span></div>
+          <div id="regions-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="section" id="sec-pipeline">
+      <div class="sec-hd">
+        <div><div class="sec-title">Pipeline Vendite</div><div class="sec-sub">Trascina le card tra le colonne</div></div>
+        <button class="btn btn-p btn-sm" onclick="openModal('lead')">+ Aggiungi Lead</button>
+      </div>
+      <div class="kb-board" id="kb-board"></div>
+    </section>
+
+    <!-- LEADS -->
+    <section class="section" id="sec-leads">
+      <div class="sec-hd">
+        <div><div class="sec-title">Gestione Lead</div><div class="sec-sub" id="leads-count"></div></div>
+        <div class="flex gap-8">
+          <button class="btn btn-g btn-sm" onclick="exportCSV()">↓ Export CSV</button>
+          <button class="btn btn-p btn-sm" onclick="openModal('lead')">+ Nuova Lead</button>
+        </div>
+      </div>
+      <div class="fbar">
+        <div class="srch"><span class="text-3">⌕</span><input type="text" id="srch" placeholder="Cerca nome, email, azienda…" oninput="applyFilters()"></div>
+        <select class="fsel" id="f-status" onchange="applyFilters()">
+          <option value="">Tutti gli status</option>
+          <option value="new">Nuovo</option>
+          <option value="contacted">Contattato</option>
+          <option value="qualified">Qualificato</option>
+          <option value="proposal">Proposta</option>
+          <option value="won">Vinto</option>
+          <option value="lost">Perso</option>
+        </select>
+        <select class="fsel" id="f-region" onchange="applyFilters()">
+          <option value="">Tutte le regioni</option>
+          <option>Lombardia</option><option>Lazio</option><option>Campania</option>
+          <option>Sicilia</option><option>Veneto</option><option>Piemonte</option>
+          <option>Toscana</option><option>Emilia-Romagna</option><option>Puglia</option>
+        </select>
+        <select class="fsel" id="f-source" onchange="applyFilters()">
+          <option value="">Tutte le fonti</option>
+          <option>Meta Ads</option><option>Google Ads</option><option>Sito Web</option>
+          <option>Referral</option><option>LinkedIn</option>
+        </select>
+        <button class="btn btn-g btn-sm" onclick="clearFilters()">✕ Reset</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="tw"><table><thead><tr>
+          <th><input type="checkbox" id="chk-all" onchange="toggleAll(this)"></th>
+          <th>Nome</th><th>Azienda</th><th>Fonte</th><th>Status</th>
+          <th>Regione</th><th>Score</th><th>Assegnato a</th><th>Data</th><th></th>
+        </tr></thead><tbody id="leads-tbody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="section" id="sec-contacts">
+      <div class="sec-hd"><div><div class="sec-title">Rubrica Contatti</div></div></div>
+      <div id="contacts-grid" class="agents-grid"></div>
+    </section>
+
+    <!-- META ADS -->
+    <section class="section" id="sec-meta">
+      <div class="sec-hd"><div><div class="sec-title">Campagne Meta Ads</div><div class="sec-sub">Dati aggiornati al 10 Maggio 2025</div></div>
+        <button class="btn btn-g btn-sm">⟳ Aggiorna dati</button>
+      </div>
+      <div id="meta-content"></div>
+    </section>
+
+    <!-- GOOGLE ADS -->
+    <section class="section" id="sec-google">
+      <div class="sec-hd"><div><div class="sec-title">Google Ads</div><div class="sec-sub">Dati aggiornati al 10 Maggio 2025</div></div></div>
+      <div id="google-content"></div>
+    </section>
+
+    <!-- DAILY BRIEF -->
+    <section class="section" id="sec-brief">
+      <div class="sec-hd">
+        <div><div class="sec-title">Daily Brief</div><div class="sec-sub">Riepilogo AI — 10 Maggio 2025</div></div>
+        <button class="btn btn-p btn-sm" onclick="genBrief()">✦ Genera Brief</button>
+      </div>
+      <div id="brief-content"></div>
+    </section>
+
+    <!-- AUTOMATIONS -->
+    <section class="section" id="sec-automations">
+      <div class="sec-hd">
+        <div><div class="sec-title">Automazioni</div><div class="sec-sub">Editor visuale workflow</div></div>
+        <button class="btn btn-p btn-sm" onclick="newAutomation()">+ Nuova</button>
+      </div>
+      <div class="auto-wrap">
+        <div class="auto-list" id="auto-list"></div>
+        <div class="auto-editor" id="auto-editor">
+          <div class="empty" style="flex:1;display:flex"><div class="empty-ico">⟳</div><div class="empty-t">Seleziona un'automazione</div><div>o creane una nuova</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGENTS -->
+    <section class="section" id="sec-agents">
+      <div class="sec-hd">
+        <div><div class="sec-title">Agenti</div><div class="sec-sub">Gestione team di vendita</div></div>
+        <button class="btn btn-p btn-sm" onclick="openModal('agent')">+ Aggiungi Agente</button>
+      </div>
+      <div class="agents-grid" id="agents-grid"></div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="section" id="sec-logs">
+      <div class="sec-hd"><div><div class="sec-title">Log Attività</div></div></div>
+      <div class="card"><div id="logs-list"></div></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- DETAIL PANEL -->
+<div class="dp" id="dp">
+  <div class="dp-head">
+    <button class="btn btn-g btn-ico" onclick="closeDP()">←</button>
+    <div style="flex:1">
+      <div class="fw7 ts" id="dp-name"></div>
+      <div class="txs text-3" id="dp-company"></div>
+    </div>
+    <div id="dp-status-badge"></div>
+  </div>
+  <div class="dp-body" id="dp-body"></div>
+</div>
+
+<!-- CHAT -->
+<button class="chat-btn" onclick="toggleChat()">🤖</button>
+<div class="chat-w" id="chat-w">
+  <div class="chat-hd">
+    <div class="chat-av">🤖</div>
+    <div style="flex:1"><div class="fw7 ts">DevAI</div><div class="txxs text-3">Assistente CRM intelligente</div></div>
+    <div class="chat-status-dot"></div>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="chat-in">
+    <input class="cinput" id="chat-inp" placeholder="Chiedi qualcosa sui tuoi dati…" onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="csend" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="mo-box">
+    <div class="mo-title" id="modal-title">Nuova Lead</div>
+    <div id="modal-body"></div>
+    <div class="flex gap-8" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn btn-g" onclick="closeModal()">Annulla</button>
+      <button class="btn btn-p" id="modal-ok" onclick="modalConfirm()">Salva</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== MOCK DATA =====================
+const AGENTS_DATA = [
+  {id:'a1',name:'Francesca Marino',email:'f.marino@devlead.it',initials:'FM',color:'#7c3aed',leads:8,won:3,region:'Lombardia',role:'Senior'},
+  {id:'a2',name:'Marco Santoro',email:'m.santoro@devlead.it',initials:'MS',color:'#3b82f6',leads:6,won:2,region:'Lazio',role:'Junior'},
+  {id:'a3',name:'Elena Russo',email:'e.russo@devlead.it',initials:'ER',color:'#14b8a6',leads:7,won:4,region:'Campania',role:'Senior'},
+  {id:'a4',name:'Luca Ferrari',email:'l.ferrari@devlead.it',initials:'LF',color:'#f97316',leads:5,won:1,region:'Veneto',role:'Junior'},
+  {id:'a5',name:'Sara Conti',email:'s.conti@devlead.it',initials:'SC',color:'#a3e635',leads:9,won:5,region:'Piemonte',role:'Senior'},
+];
+
+const LEADS_DATA = [
+  {id:1,name:'Roberto Esposito',email:'r.esposito@costruzioniesposito.it',phone:'+39 333 1234567',company:'Costruzioni Esposito srl',source:'Meta Ads',status:'new',region:'Campania',city:'Napoli',score:91,campaign:'Lead Gen Primavera',assigned_to:'a1',created:'2025-05-08',pipeline:'nuovi',notes:'Interessato a pacchetto enterprise'},
+  {id:2,name:'Giulia Ferrero',email:'g.ferrero@ferrerotrade.it',phone:'+39 347 9876543',company:'Ferrero Trade SpA',source:'Google Ads',status:'contacted',region:'Piemonte',city:'Torino',score:78,campaign:'Campagna Maggio',assigned_to:'a5',created:'2025-05-07',pipeline:'contattati',notes:'Callback fissato per venerdì'},
+  {id:3,name:'Antonio Messina',email:'a.messina@siciliatech.it',phone:'+39 320 4567890',company:'SiciliaTech srl',source:'Sito Web',status:'qualified',region:'Sicilia',city:'Palermo',score:85,campaign:'Organico',assigned_to:'a3',created:'2025-05-06',pipeline:'qualificati',notes:'Budget confermato 15k'},
+  {id:4,name:'Paola Lombardi',email:'p.lombardi@milanodesign.it',phone:'+39 339 3456789',company:'Milano Design Studio',source:'LinkedIn',status:'proposal',region:'Lombardia',city:'Milano',score:72,campaign:'LinkedIn Outbound',assigned_to:'a1',created:'2025-05-05',pipeline:'proposta',notes:'Proposta inviata lunedì'},
+  {id:5,name:'Davide Costa',email:'d.costa@venetoimport.it',phone:'+39 345 7654321',company:'Veneto Import Export',source:'Referral',status:'won',region:'Veneto',city:'Verona',score:94,campaign:'Referral Partner',assigned_to:'a4',created:'2025-05-03',pipeline:'vinti',notes:'Contratto firmato'},
+  {id:6,name:'Chiara Ricci',email:'c.ricci@romaconsulting.it',phone:'+39 331 2345678',company:'Roma Consulting Group',source:'Meta Ads',status:'new',region:'Lazio',city:'Roma',score:66,campaign:'Lead Gen Q2',assigned_to:'a2',created:'2025-05-08',pipeline:'nuovi',notes:''},
+  {id:7,name:'Alessandro Bruno',email:'a.bruno@brunoindustrie.it',phone:'+39 346 8765432',company:'Bruno Industrie srl',source:'Google Ads',status:'contacted',region:'Puglia',city:'Bari',score:80,campaign:'Campagna Sud',assigned_to:'a3',created:'2025-05-07',pipeline:'contattati',notes:'Demo fissata'},
+  {id:8,name:'Valentina Moretti',email:'v.moretti@toscanaeventi.it',phone:'+39 335 5678901',company:'Toscana Eventi srl',source:'Sito Web',status:'new',region:'Toscana',city:'Firenze',score:58,campaign:'Organico',assigned_to:null,created:'2025-05-09',pipeline:'nuovi',notes:''},
+  {id:9,name:'Francesco Mancini',email:'f.mancini@mancinigroup.it',phone:'+39 328 6789012',company:'Mancini Group',source:'Meta Ads',status:'qualified',region:'Lazio',city:'Roma',score:89,campaign:'Lead Gen Primavera',assigned_to:'a2',created:'2025-05-04',pipeline:'qualificati',notes:'Chiamata tecnica completata'},
+  {id:10,name:'Laura Pellegrini',email:'l.pellegrini@pellegrinitech.it',phone:'+39 333 7890123',company:'Pellegrini Tech',source:'LinkedIn',status:'new',region:'Lombardia',city:'Bergamo',score:74,campaign:'LinkedIn Pro',assigned_to:'a1',created:'2025-05-09',pipeline:'nuovi',notes:''},
+  {id:11,name:'Stefano Galli',email:'s.galli@gallicostruzioni.it',phone:'+39 347 8901234',company:'Galli Costruzioni',source:'Google Ads',status:'lost',region:'Emilia-Romagna',city:'Bologna',score:45,campaign:'Rete Ricerca',assigned_to:'a4',created:'2025-04-28',pipeline:'persi',notes:'Budget insufficiente'},
+  {id:12,name:'Monica Coppola',email:'m.coppola@coppolareal.it',phone:'+39 320 9012345',company:'Coppola Real Estate',source:'Referral',status:'won',region:'Campania',city:'Caserta',score:92,campaign:'Referral Premium',assigned_to:'a3',created:'2025-04-30',pipeline:'vinti',notes:'Pagamento ricevuto'},
+  {id:13,name:'Simone Vitale',email:'s.vitale@vitalesolutions.it',phone:'+39 339 0123456',company:'Vitale Solutions',source:'Meta Ads',status:'contacted',region:'Sicilia',city:'Catania',score:67,campaign:'Campagna Sicilia',assigned_to:'a3',created:'2025-05-06',pipeline:'contattati',notes:''},
+  {id:14,name:'Eleonora Fontana',email:'e.fontana@fontanamode.it',phone:'+39 345 1234567',company:'Fontana Moda SpA',source:'Sito Web',status:'proposal',region:'Lombardia',city:'Milano',score:83,campaign:'Organico Brand',assigned_to:'a5',created:'2025-05-02',pipeline:'proposta',notes:'Revisione proposta richiesta'},
+  {id:15,name:'Matteo Silvestri',email:'m.silvestri@silvestrisrl.it',phone:'+39 331 2345670',company:'Silvestri srl',source:'Google Ads',status:'new',region:'Veneto',city:'Padova',score:61,campaign:'Display Network',assigned_to:null,created:'2025-05-09',pipeline:'nuovi',notes:''},
+  {id:16,name:'Antonella De Luca',email:'a.deluca@delukaservizi.it',phone:'+39 346 3456789',company:'De Luca Servizi',source:'Meta Ads',status:'qualified',region:'Lazio',city:'Roma',score:77,campaign:'Lead Gen Q2',assigned_to:'a2',created:'2025-05-05',pipeline:'qualificati',notes:'Pronta per proposta'},
+  {id:17,name:'Giovanni Marchetti',email:'g.marchetti@marchettigroup.it',phone:'+39 335 4567890',company:'Marchetti Group srl',source:'LinkedIn',status:'contacted',region:'Toscana',city:'Siena',score:70,campaign:'LinkedIn Outbound',assigned_to:'a1',created:'2025-05-07',pipeline:'contattati',notes:'Follow up lunedì'},
+  {id:18,name:'Federica Colombo',email:'f.colombo@colomboimpianti.it',phone:'+39 328 5678901',company:'Colombo Impianti',source:'Referral',status:'new',region:'Piemonte',city:'Cuneo',score:56,campaign:'Referral B2B',assigned_to:'a5',created:'2025-05-08',pipeline:'nuovi',notes:''},
+  {id:19,name:'Riccardo Barbieri',email:'r.barbieri@barbieritech.it',phone:'+39 333 6789012',company:'Barbieri Tech',source:'Google Ads',status:'won',region:'Emilia-Romagna',city:'Modena',score:88,campaign:'Smart Bidding',assigned_to:'a4',created:'2025-04-25',pipeline:'vinti',notes:'Upsell in corso'},
+  {id:20,name:'Serena Longo',email:'s.longo@longostudio.it',phone:'+39 347 7890123',company:'Longo Design Studio',source:'Sito Web',status:'new',region:'Puglia',city:'Lecce',score:63,campaign:'Organico',assigned_to:null,created:'2025-05-09',pipeline:'nuovi',notes:''},
+  {id:21,name:'Marco Ferretti',email:'m.ferretti@ferrettispa.it',phone:'+39 320 8901234',company:'Ferretti SpA',source:'Meta Ads',status:'contacted',region:'Lombardia',city:'Brescia',score:75,campaign:'Awareness Campaign',assigned_to:'a1',created:'2025-05-06',pipeline:'contattati',notes:''},
+  {id:22,name:'Luisa Martinelli',email:'l.martinelli@martinellilab.it',phone:'+39 339 9012345',company:'Martinelli Lab',source:'LinkedIn',status:'proposal',region:'Lazio',city:'Roma',score:82,campaign:'LinkedIn B2B',assigned_to:'a2',created:'2025-05-03',pipeline:'proposta',notes:'Decision entro 2 settimane'},
+  {id:23,name:'Pietro Rossi',email:'p.rossi@rossiconsulting.it',phone:'+39 345 0123456',company:'Rossi Consulting',source:'Referral',status:'lost',region:'Veneto',city:'Venezia',score:40,campaign:'Partner Network',assigned_to:'a4',created:'2025-04-20',pipeline:'persi',notes:'Scelta concorrente'},
+  {id:24,name:'Cristina Fiore',email:'c.fiore@fioredigitale.it',phone:'+39 331 1234568',company:'Fiore Digitale',source:'Google Ads',status:'new',region:'Toscana',city:'Pisa',score:69,campaign:'Performance Max',assigned_to:'a5',created:'2025-05-08',pipeline:'nuovi',notes:''},
+];
+
+const STAGES_DATA = [
+  {id:'nuovi',title:'Nuovi Lead',color:'#7c3aed'},
+  {id:'contattati',title:'Contattati',color:'#3b82f6'},
+  {id:'qualificati',title:'Qualificati',color:'#14b8a6'},
+  {id:'proposta',title:'Proposta Inviata',color:'#f97316'},
+  {id:'vinti',title:'Chiusi Vinti',color:'#a3e635'},
+];
+
+const AUTO_DATA = [
+  {id:'au1',name:'Benvenuto Nuovo Lead',active:true,runs:312,
+   nodes:[
+    {id:'n1',type:'trigger',label:'Lead Creata',icon:'⚡',desc:'Evento: nuova lead inserita'},
+    {id:'n2',type:'delay',label:'Attendi 30 minuti',icon:'⏱',desc:'Durata: 30 min'},
+    {id:'n3',type:'action_email_lead',label:'Email di Benvenuto',icon:'✉',desc:'Oggetto: Ciao {nome}, ti diamo il benvenuto!'},
+    {id:'n4',type:'action_update',label:'Aggiorna Status',icon:'✎',desc:'status → contacted'},
+  ]},
+  {id:'au2',name:'Riattivazione Lead Fredde',active:true,runs:87,
+   nodes:[
+    {id:'n1',type:'trigger',label:'Lead Inattiva 7gg',icon:'⚡',desc:'Evento: nessuna attività da 7 giorni'},
+    {id:'n2',type:'condition',label:'Score > 60',icon:'◈',desc:'Condizione: meta_fields.score > 60'},
+    {id:'n3',type:'action_email_lead',label:'Email Riattivazione',icon:'✉',desc:'Template: re-engagement'},
+    {id:'n4',type:'action_whatsapp',label:'WhatsApp Follow-up',icon:'💬',desc:'Messaggio: "Ciao {nome}, possiamo aiutarti?"'},
+  ]},
+  {id:'au3',name:'Notifica Lead Calda',active:false,runs:44,
+   nodes:[
+    {id:'n1',type:'trigger',label:'Score Supera 80',icon:'⚡',desc:'Evento: lead.score >= 80'},
+    {id:'n2',type:'action_email',label:'Notifica Admin',icon:'🔔',desc:'Email all\'amministratore assegnato'},
+  ]},
+];
+
+const LOGS_DATA = [
+  {type:'lead',msg:'Nuova lead Roberto Esposito ricevuta da Meta Ads',time:'2 min fa',color:'#7c3aed'},
+  {type:'automation',msg:'Automazione "Benvenuto" eseguita per Giulia Ferrero',time:'15 min fa',color:'#3b82f6'},
+  {type:'lead',msg:'Status lead Davide Costa aggiornato → Won',time:'1 ora fa',color:'#a3e635'},
+  {type:'email',msg:'Email benvenuto inviata a Antonio Messina',time:'2 ore fa',color:'#14b8a6'},
+  {type:'lead',msg:'Lead Stefano Galli marcata come persa',time:'3 ore fa',color:'#ef4444'},
+  {type:'export',msg:'Export CSV eseguito: 24 lead esportate',time:'5 ore fa',color:'#f97316'},
+  {type:'automation',msg:'Automazione "Riattivazione" eseguita per 3 lead',time:'6 ore fa',color:'#3b82f6'},
+  {type:'lead',msg:'Nuova lead Monica Coppola da Referral Partner',time:'ieri',color:'#7c3aed'},
+  {type:'agent',msg:'Agente Sara Conti ha accettato 2 nuove lead',time:'ieri',color:'#a3e635'},
+  {type:'email',msg:'Report settimanale inviato ad Alessandro De Luca',time:'2gg fa',color:'#60a5fa'},
+];
+
+const META_DATA = [
+  {name:'Lead Gen Primavera 2025',status:'ACTIVE',spend:1240,leads:18,ctr:3.2,cpc:0.42,reach:45000,objective:'OUTCOME_LEADS'},
+  {name:'Awareness Brand Q2',status:'ACTIVE',spend:890,leads:7,ctr:1.8,cpc:0.61,reach:78000,objective:'OUTCOME_AWARENESS'},
+  {name:'Retargeting Sito',status:'ACTIVE',spend:340,leads:12,ctr:4.7,cpc:0.28,reach:12000,objective:'OUTCOME_LEADS'},
+  {name:'Campagna Maggio',status:'PAUSED',spend:220,leads:4,ctr:2.1,cpc:0.55,reach:18000,objective:'OUTCOME_LEADS'},
+];
+
+const GOOGLE_DATA = [
+  {name:'Brand + Generico',type:'Search',status:'ENABLED',spend:980,conversions:14,ctr:6.2,cpc:1.20,impressions:28000},
+  {name:'Performance Max Italia',type:'PMax',status:'ENABLED',spend:1100,conversions:22,ctr:null,cpc:0.98,impressions:95000},
+  {name:'Concorrenza',type:'Search',status:'ENABLED',spend:430,conversions:6,ctr:4.1,cpc:1.85,impressions:9000},
+  {name:'Display Remarketing',type:'Display',status:'PAUSED',spend:120,conversions:2,ctr:0.4,cpc:0.32,impressions:62000},
+];
+
+// ===================== STATE =====================
+let ST = {
+  section:'dashboard',
+  leads: JSON.parse(JSON.stringify(LEADS_DATA)),
+  agents: JSON.parse(JSON.stringify(AGENTS_DATA)),
+  automations: JSON.parse(JSON.stringify(AUTO_DATA)),
+  filters:{search:'',status:'',region:'',source:''},
+  selLead:null,
+  chatOpen:false,
+  chatMsgs:[],
+  dragId:null,
+  selAutoId:'au1',
+  selNodeId:null,
+  modalType:null,
+};
+
+// ===================== NAV =====================
+const TITLES = {
+  dashboard:'Dashboard',pipeline:'Pipeline Vendite',leads:'Gestione Lead',
+  contacts:'Rubrica',meta:'Meta Ads',google:'Google Ads',brief:'Daily Brief',
+  automations:'Automazioni',agents:'Agenti',logs:'Log Attività'
+};
+const SUBS = {
+  dashboard:'Panoramica completa del tuo CRM',
+  pipeline:'Drag & drop per aggiornare gli stadi',
+  leads:'Filtra, analizza ed esporta le tue lead',
+  contacts:'Tutti i tuoi contatti',
+  meta:'Analytics campagne Meta',
+  google:'Analytics Google Ads',
+  brief:'Briefing AI giornaliero',
+  automations:'Editor visuale workflow',
+  agents:'Gestione del team',
+  logs:'Cronologia attività di sistema'
+};
+
+function nav(s){
+  ST.section=s;
+  document.querySelectorAll('.ni').forEach(el=>el.classList.toggle('active',el.dataset.s===s));
+  document.querySelectorAll('.section').forEach(el=>el.classList.toggle('active',el.id==='sec-'+s));
+  document.getElementById('tb-title').textContent=TITLES[s]||s;
+  document.getElementById('tb-sub').textContent=SUBS[s]||'';
+  closeDP();
+  render(s);
+}
+
+function render(s){
+  switch(s){
+    case 'dashboard': renderDash(); break;
+    case 'pipeline': renderPipeline(); break;
+    case 'leads': renderLeads(); break;
+    case 'contacts': renderContacts(); break;
+    case 'meta': renderMeta(); break;
+    case 'google': renderGoogle(); break;
+    case 'brief': renderBrief(); break;
+    case 'automations': renderAutos(); break;
+    case 'agents': renderAgents(); break;
+    case 'logs': renderLogs(); break;
+  }
+}
+
+// ===================== HELPERS =====================
+function ag(id){return ST.agents.find(a=>a.id===id)}
+function agName(id){const a=ag(id);return a?a.name:'—'}
+function statusBadge(s){
+  const m={new:'b-new Nuovo',contacted:'b-contacted Contattato',qualified:'b-qualified Qualificato',
+           proposal:'b-proposal Proposta',won:'b-won Vinto',lost:'b-lost Perso'};
+  const v=m[s]||'';const [cls,lbl]=v.split(' ');
+  return`<span class="badge ${cls}">${lbl||s}</span>`;
+}
+function srcBadge(s){
+  const m={'Meta Ads':'src-meta','Google Ads':'src-google','Sito Web':'src-sito',
+           'Referral':'src-referral','LinkedIn':'src-linkedin'};
+  return`<span class="src ${m[s]||'src-sito'}">${s}</span>`;
+}
+function scoreBar(n){
+  return`<div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:${n}%"></div></div><div class="score-n">${n}</div></div>`;
+}
+function fmtDate(d){
+  const p=d.split('-');return`${p[2]}/${p[1]}/${p[0]}`;
+}
+function nodeClass(t){
+  const m={trigger:'nt-trigger',condition:'nt-condition',action_email_lead:'nt-email',
+           action_whatsapp:'nt-whatsapp',action_update:'nt-update',delay:'nt-delay'};
+  return m[t]||'nt-trigger';
+}
+
+// ===================== DASHBOARD =====================
+function renderDash(){
+  const leads=ST.leads;
+  const active=leads.filter(l=>l.status!=='won'&&l.status!=='lost');
+  const nw=leads.filter(l=>l.status==='new').length;
+  const hot=leads.filter(l=>l.score>=75&&l.status!=='won'&&l.status!=='lost').length;
+  const won=leads.filter(l=>l.status==='won').length;
+  const lost=leads.filter(l=>l.status==='lost').length;
+  const conv=leads.length>0?((won/leads.length)*100).toFixed(1):0;
+  const stale=leads.filter(l=>l.status==='new'&&l.score<60).length;
+
+  document.getElementById('nb-urgent').textContent=stale;
+  document.getElementById('nb-leads').textContent=leads.length;
+
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi v"><div class="kpi-lbl">Lead Totali</div><div class="kpi-val">${leads.length}</div><div class="kpi-trend up">↑ +3 oggi</div></div>
+    <div class="kpi b"><div class="kpi-lbl">Nuovi</div><div class="kpi-val">${nw}</div><div class="kpi-trend up">↑ +2 oggi</div></div>
+    <div class="kpi l"><div class="kpi-lbl">Lead Calde</div><div class="kpi-val">${hot}</div><div class="kpi-trend up">↑ +5%</div></div>
+    <div class="kpi t"><div class="kpi-lbl">Vinti</div><div class="kpi-val">${won}</div><div class="kpi-trend up">↑ +1 questa settimana</div></div>
+    <div class="kpi o"><div class="kpi-lbl">Conversione</div><div class="kpi-val">${conv}%</div><div class="kpi-trend up">↑ +1.2%</div></div>
+    <div class="kpi r"><div class="kpi-lbl">Urgenti</div><div class="kpi-val">${stale}</div><div class="kpi-trend dn">↓ da contattare</div></div>
+  `;
+
+  // Chart
+  const sources={};
+  leads.forEach(l=>{sources[l.source]=(sources[l.source]||0)+1});
+  setTimeout(()=>drawBarChart('chart-fonte',sources),50);
+
+  // Activity
+  document.getElementById('activity-feed').innerHTML=LOGS_DATA.slice(0,6).map(l=>
+    `<div class="act-item"><div class="act-dot" style="background:${l.color}"></div><div class="act-txt">${l.msg}</div><div class="act-time">${l.time}</div></div>`
+  ).join('');
+
+  // Hot leads
+  const hotLeads=[...leads].filter(l=>l.score>=75).sort((a,b)=>b.score-a.score).slice(0,5);
+  document.getElementById('hot-leads').innerHTML=hotLeads.map(l=>
+    `<div class="act-item" style="cursor:pointer" onclick="openDP(${l.id})">
+      <div class="act-dot" style="background:var(--lime)"></div>
+      <div class="act-txt"><div class="fw6 ts" style="color:var(--text)">${l.name}</div><div class="txs text-3">${l.company}</div></div>
+      <div>${scoreBar(l.score)}</div>
+    </div>`
+  ).join('');
+
+  // Regions
+  const regions={};
+  leads.forEach(l=>l.region&&(regions[l.region]=(regions[l.region]||0)+1));
+  const sorted=Object.entries(regions).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max=sorted[0]?sorted[0][1]:1;
+  document.getElementById('regions-list').innerHTML=sorted.map(([r,c])=>
+    `<div class="act-item"><div class="act-txt"><div class="fw6 ts" style="color:var(--text)">${r}</div>
+    <div class="score-bar" style="margin-top:4px;height:4px"><div class="score-fill" style="width:${(c/max)*100}%"></div></div></div>
+    <div class="score-n" style="font-size:14px;font-weight:800;color:var(--text)">${c}</div></div>`
+  ).join('');
+}
+
+function drawBarChart(id,data){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth||400;c.height=150;
+  const entries=Object.entries(data);
+  const max=Math.max(...entries.map(e=>e[1]));
+  const bw=Math.floor((c.width-60)/entries.length)-8;
+  const padL=10,padB=30,chartH=c.height-padB-10;
+  ctx.clearRect(0,0,c.width,c.height);
+  const colors=['#7c3aed','#3b82f6','#a3e635','#f97316','#14b8a6','#ef4444'];
+  entries.forEach(([label,val],i)=>{
+    const x=padL+i*(bw+8);
+    const h=Math.round((val/max)*chartH);
+    const y=c.height-padB-h;
+    const grad=ctx.createLinearGradient(x,y,x,c.height-padB);
+    grad.addColorStop(0,colors[i%colors.length]);
+    grad.addColorStop(1,colors[i%colors.length]+'22');
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.roundRect(x,y,bw,h,4);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.45)';
+    ctx.font='10px Inter';ctx.textAlign='center';
+    ctx.fillText(label.length>8?label.slice(0,7)+'…':label,x+bw/2,c.height-8);
+    ctx.fillStyle='rgba(255,255,255,0.7)';
+    ctx.font='bold 11px Inter';
+    ctx.fillText(val,x+bw/2,y-4);
+  });
+}
+
+// ===================== PIPELINE =====================
+function renderPipeline(){
+  const board=document.getElementById('kb-board');
+  board.innerHTML=STAGES_DATA.map(stage=>{
+    const cards=ST.leads.filter(l=>l.pipeline===stage.id);
+    return`<div class="kb-col" data-stage="${stage.id}" ondragover="onDO(event,this)" ondrop="onDrop(event,'${stage.id}')" ondragleave="this.classList.remove('over')">
+      <div class="kb-head">
+        <div class="kb-dot" style="background:${stage.color}"></div>
+        <div class="kb-title">${stage.title}</div>
+        <div class="kb-cnt">${cards.length}</div>
+      </div>
+      <div class="kb-cards" data-stage="${stage.id}">
+        ${cards.map(l=>`
+          <div class="kb-card" draggable="true" data-id="${l.id}"
+            ondragstart="onDS(event,${l.id})" ondragend="onDE(event)">
+            <div class="kb-card-name">${l.name}</div>
+            <div class="kb-card-co">${l.company}</div>
+            <div class="kb-card-foot">
+              ${srcBadge(l.source)}
+              <div>${scoreBar(l.score)}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onDS(e,id){ST.dragId=id;setTimeout(()=>{const el=e.target;if(el)el.classList.add('dragging')},0)}
+function onDE(e){e.target.classList.remove('dragging')}
+function onDO(e,col){e.preventDefault();col.classList.add('over')}
+function onDrop(e,stageId){
+  e.preventDefault();
+  document.querySelectorAll('.kb-col').forEach(c=>c.classList.remove('over'));
+  if(ST.dragId){
+    const lead=ST.leads.find(l=>l.id===ST.dragId);
+    if(lead){lead.pipeline=stageId;renderPipeline();}
+    ST.dragId=null;
+  }
+}
+
+// ===================== LEADS =====================
+function getFiltered(){
+  const {search,status,region,source}=ST.filters;
+  return ST.leads.filter(l=>{
+    if(status&&l.status!==status)return false;
+    if(region&&l.region!==region)return false;
+    if(source&&l.source!==source)return false;
+    if(search){
+      const q=search.toLowerCase();
+      if(!l.name.toLowerCase().includes(q)&&!l.email.toLowerCase().includes(q)&&!l.company.toLowerCase().includes(q))return false;
+    }
+    return true;
+  });
+}
+
+function renderLeads(){
+  const filtered=getFiltered();
+  document.getElementById('leads-count').textContent=`${filtered.length} lead${filtered.length!==1?'s':''} trovate`;
+  document.getElementById('leads-tbody').innerHTML=filtered.map(l=>`
+    <tr onclick="openDP(${l.id})" ${ST.selLead&&ST.selLead.id===l.id?'class="sel"':''}>
+      <td onclick="event.stopPropagation()"><input type="checkbox" class="row-chk" data-id="${l.id}"></td>
+      <td class="tdn">${l.name}</td>
+      <td>${l.company}</td>
+      <td>${srcBadge(l.source)}</td>
+      <td>${statusBadge(l.status)}</td>
+      <td class="text-2">${l.region}</td>
+      <td>${scoreBar(l.score)}</td>
+      <td class="text-2 txs">${agName(l.assigned_to)}</td>
+      <td class="text-3 txs">${fmtDate(l.created)}</td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-g btn-sm btn-ico" onclick="openDP(${l.id})">→</button>
+      </td>
+    </tr>`).join('');
+}
+
+function applyFilters(){
+  ST.filters.search=document.getElementById('srch').value;
+  ST.filters.status=document.getElementById('f-status').value;
+  ST.filters.region=document.getElementById('f-region').value;
+  ST.filters.source=document.getElementById('f-source').value;
+  renderLeads();
+}
+
+function clearFilters(){
+  ST.filters={search:'',status:'',region:'',source:''};
+  document.getElementById('srch').value='';
+  document.getElementById('f-status').value='';
+  document.getElementById('f-region').value='';
+  document.getElementById('f-source').value='';
+  renderLeads();
+}
+
+function toggleAll(chk){
+  document.querySelectorAll('.row-chk').forEach(c=>c.checked=chk.checked);
+}
+
+function exportCSV(){
+  const filtered=getFiltered();
+  const cols=['ID','Nome','Email','Telefono','Azienda','Fonte','Status','Regione','Città','Score','Campagna','Assegnato a','Data Creazione'];
+  const rows=filtered.map(l=>[l.id,l.name,l.email,l.phone,l.company,l.source,l.status,l.region,l.city,l.score,l.campaign,agName(l.assigned_to),l.created]);
+  const esc=v=>{const s=String(v);return s.includes(',')||s.includes('"')?`"${s.replace(/"/g,'""')}"`:s};
+  const csv='﻿'+[cols,...rows].map(r=>r.map(esc).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`devlead_leads_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ===================== DETAIL PANEL =====================
+function openDP(id){
+  const l=ST.leads.find(x=>x.id===id);
+  if(!l)return;
+  ST.selLead=l;
+  document.getElementById('dp-name').textContent=l.name;
+  document.getElementById('dp-company').textContent=l.company;
+  document.getElementById('dp-status-badge').innerHTML=statusBadge(l.status);
+  const agt=ag(l.assigned_to);
+  document.getElementById('dp-body').innerHTML=`
+    <div class="grid2 mb-16">
+      <div class="dp-field"><div class="dp-lbl">Email</div><div class="dp-val"><a href="mailto:${l.email}" style="color:var(--violet)">${l.email}</a></div></div>
+      <div class="dp-field"><div class="dp-lbl">Telefono</div><div class="dp-val">${l.phone}</div></div>
+    </div>
+    <div class="grid2 mb-16">
+      <div class="dp-field"><div class="dp-lbl">Regione</div><div class="dp-val">${l.region} — ${l.city}</div></div>
+      <div class="dp-field"><div class="dp-lbl">Fonte</div><div class="dp-val">${srcBadge(l.source)}</div></div>
+    </div>
+    <div class="dp-field"><div class="dp-lbl">Campagna</div><div class="dp-val" style="color:var(--text2)">${l.campaign||'—'}</div></div>
+    <div class="dp-field"><div class="dp-lbl">Agente assegnato</div><div class="dp-val">
+      ${agt?`<div class="flex gap-8"><div class="s-av" style="width:24px;height:24px;font-size:10px;background:${agt.color}">${agt.initials}</div>${agt.name}</div>`:'<span style="color:var(--text3)">Non assegnata</span>'}
+    </div></div>
+    <div class="dp-field"><div class="dp-lbl">Lead Score</div>${scoreBar(l.score)}</div>
+    <div class="dp-field"><div class="dp-lbl">Data creazione</div><div class="dp-val">${fmtDate(l.created)}</div></div>
+    ${l.notes?`<div class="dp-field"><div class="dp-lbl">Note</div><div class="dp-val" style="color:var(--text2)">${l.notes}</div></div>`:''}
+    <div class="dp-sec">Azioni rapide</div>
+    <div class="flex gap-8 mb-12" style="flex-wrap:wrap">
+      <button class="btn btn-g btn-sm" onclick="changeStatus(${l.id},'contacted')">→ Contattato</button>
+      <button class="btn btn-g btn-sm" onclick="changeStatus(${l.id},'qualified')">→ Qualificato</button>
+      <button class="btn btn-l btn-sm" onclick="changeStatus(${l.id},'won')">✓ Vinto</button>
+      <button class="btn btn-d btn-sm" onclick="changeStatus(${l.id},'lost')">✕ Perso</button>
+    </div>
+    <div class="dp-sec">Seleziona agente</div>
+    <select class="fsel" style="width:100%" onchange="assignLead(${l.id},this.value)">
+      <option value="">— Nessuno —</option>
+      ${ST.agents.map(a=>`<option value="${a.id}" ${l.assigned_to===a.id?'selected':''}>${a.name}</option>`).join('')}
+    </select>
+  `;
+  document.getElementById('dp').classList.add('open');
+}
+
+function closeDP(){
+  document.getElementById('dp').classList.remove('open');
+  ST.selLead=null;
+}
+
+function changeStatus(id,s){
+  const l=ST.leads.find(x=>x.id===id);
+  if(l){l.status=s;if(s==='won'||s==='lost')l.pipeline=s==='won'?'vinti':'persi';
+  openDP(id);if(ST.section==='leads')renderLeads();}
+}
+
+function assignLead(id,agentId){
+  const l=ST.leads.find(x=>x.id===id);
+  if(l){l.assigned_to=agentId||null;}
+}
+
+// ===================== CONTACTS =====================
+function renderContacts(){
+  document.getElementById('contacts-grid').innerHTML=ST.leads.filter(l=>l.email).map(l=>`
+    <div class="agent-card" style="cursor:pointer" onclick="openDP(${l.id})">
+      <div class="ag-av" style="background:linear-gradient(135deg,${l.score>75?'#7c3aed':'#475569'},${l.score>75?'#a3e635':'#1e293b'})">${l.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div style="flex:1">
+        <div class="ag-name">${l.name}</div>
+        <div class="ag-email">${l.email}</div>
+        <div class="flex gap-8">${srcBadge(l.source)}${statusBadge(l.status)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ===================== META ADS =====================
+function renderMeta(){
+  document.getElementById('meta-content').innerHTML=`
+    <div class="kpi-grid mb-22" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi v"><div class="kpi-lbl">Spesa Totale</div><div class="kpi-val">€${META_DATA.reduce((s,c)=>s+c.spend,0).toLocaleString()}</div><div class="kpi-trend up">↑ +12% mese</div></div>
+      <div class="kpi b"><div class="kpi-lbl">Lead Totali</div><div class="kpi-val">${META_DATA.reduce((s,c)=>s+c.leads,0)}</div><div class="kpi-trend up">↑ +8%</div></div>
+      <div class="kpi l"><div class="kpi-lbl">CTR Medio</div><div class="kpi-val">${(META_DATA.reduce((s,c)=>s+c.ctr,0)/META_DATA.length).toFixed(1)}%</div><div class="kpi-trend up">↑ +0.4%</div></div>
+      <div class="kpi o"><div class="kpi-lbl">Reach</div><div class="kpi-val">${(META_DATA.reduce((s,c)=>s+c.reach,0)/1000).toFixed(0)}k</div><div class="kpi-trend up">↑ +5%</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table><thead><tr><th>Campagna</th><th>Status</th><th>Spesa</th><th>Lead</th><th>CTR</th><th>CPC</th><th>Reach</th></tr></thead>
+      <tbody>${META_DATA.map(c=>`<tr>
+        <td class="tdn">${c.name}</td>
+        <td><span class="badge ${c.status==='ACTIVE'?'b-active':'b-lost'}">${c.status}</span></td>
+        <td>€${c.spend.toLocaleString()}</td><td>${c.leads}</td>
+        <td>${c.ctr}%</td><td>€${c.cpc}</td>
+        <td>${(c.reach/1000).toFixed(0)}k</td>
+      </tr>`).join('')}</tbody></table>
+    </div>`;
+}
+
+// ===================== GOOGLE ADS =====================
+function renderGoogle(){
+  document.getElementById('google-content').innerHTML=`
+    <div class="kpi-grid mb-22" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi v"><div class="kpi-lbl">Spesa Totale</div><div class="kpi-val">€${GOOGLE_DATA.reduce((s,c)=>s+c.spend,0).toLocaleString()}</div><div class="kpi-trend up">↑ +9%</div></div>
+      <div class="kpi b"><div class="kpi-lbl">Conversioni</div><div class="kpi-val">${GOOGLE_DATA.reduce((s,c)=>s+c.conversions,0)}</div><div class="kpi-trend up">↑ +3</div></div>
+      <div class="kpi l"><div class="kpi-lbl">Impressioni</div><div class="kpi-val">${(GOOGLE_DATA.reduce((s,c)=>s+c.impressions,0)/1000).toFixed(0)}k</div><div class="kpi-trend up">↑ +18%</div></div>
+      <div class="kpi o"><div class="kpi-lbl">CPC Medio</div><div class="kpi-val">€${(GOOGLE_DATA.reduce((s,c)=>s+c.cpc,0)/GOOGLE_DATA.length).toFixed(2)}</div><div class="kpi-trend dn">↑ +0.12</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table><thead><tr><th>Campagna</th><th>Tipo</th><th>Status</th><th>Spesa</th><th>Conversioni</th><th>CPC</th><th>Impressioni</th></tr></thead>
+      <tbody>${GOOGLE_DATA.map(c=>`<tr>
+        <td class="tdn">${c.name}</td><td class="text-2">${c.type}</td>
+        <td><span class="badge ${c.status==='ENABLED'?'b-active':'b-lost'}">${c.status}</span></td>
+        <td>€${c.spend.toLocaleString()}</td><td>${c.conversions}</td>
+        <td>€${c.cpc}</td><td>${(c.impressions/1000).toFixed(0)}k</td>
+      </tr>`).join('')}</tbody></table>
+    </div>`;
+}
+
+// ===================== DAILY BRIEF =====================
+let briefGenerated=false;
+function renderBrief(){
+  if(!briefGenerated){
+    document.getElementById('brief-content').innerHTML=`
+      <div class="card" style="text-align:center;padding:60px 20px">
+        <div style="font-size:40px;margin-bottom:16px">✦</div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:8px">Nessun brief generato oggi</div>
+        <div class="text-3 mb-16">Clicca "Genera Brief" per creare il riepilogo AI del giorno</div>
+        <button class="btn btn-p" onclick="genBrief()">✦ Genera Brief</button>
+      </div>`;
+  }
+}
+
+function genBrief(){
+  const btn=document.querySelector('[onclick="genBrief()"]');
+  if(btn){btn.innerHTML='<span class="spinner"></span> Generazione…';btn.disabled=true;}
+  setTimeout(()=>{
+    briefGenerated=true;
+    const won=ST.leads.filter(l=>l.status==='won').length;
+    const nw=ST.leads.filter(l=>l.status==='new').length;
+    const hot=ST.leads.filter(l=>l.score>=75).length;
+    document.getElementById('brief-content').innerHTML=`
+      <div class="grid2 mb-16">
+        <div class="card" style="border-color:rgba(163,230,53,.2)">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--lime);margin-bottom:8px">⚡ Alert del Giorno</div>
+          <div style="font-size:13.5px;line-height:1.6;color:var(--text2)">
+            Hai <strong style="color:var(--text)">${nw} nuovi lead</strong> in attesa di contatto, di cui <strong style="color:var(--lime)">${ST.leads.filter(l=>l.status==='new'&&l.score>70).length} con score elevato</strong>.
+            Priorità: contattare Roberto Esposito (score 91) e Francesco Mancini (score 89) entro oggi.
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--violet);margin-bottom:8px">📊 KPI del Giorno</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text2)">
+            <div class="flex jb"><span>Lead attivi</span><strong style="color:var(--text)">${ST.leads.filter(l=>l.status!=='won'&&l.status!=='lost').length}</strong></div>
+            <div class="flex jb"><span>Tasso conversione</span><strong style="color:var(--lime)">${((won/ST.leads.length)*100).toFixed(1)}%</strong></div>
+            <div class="flex jb"><span>Lead calde (score≥75)</span><strong style="color:var(--text)">${hot}</strong></div>
+            <div class="flex jb"><span>Campagna top</span><strong style="color:var(--text)">Lead Gen Primavera</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-16">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--blue);margin-bottom:12px">🎯 Priorità del Giorno</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${[
+            {n:1,t:'Contatta Roberto Esposito',d:'Score 91 — Campagna Meta Ads — Interessato enterprise',c:'var(--red)'},
+            {n:2,t:'Follow-up Francesco Mancini',d:'Score 89 — Chiamata tecnica completata — Pronto per proposta',c:'var(--orange)'},
+            {n:3,t:'Invia proposta Eleonora Fontana',d:'Revisione proposta richiesta — Fontana Moda SpA',c:'var(--violet)'},
+            {n:4,t:'Assegna lead non assegnate',d:'3 lead senza agente assegnato',c:'var(--blue)'},
+          ].map(p=>`<div class="flex gap-12" style="align-items:flex-start">
+            <div style="width:22px;height:22px;border-radius:50%;background:${p.c};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">${p.n}</div>
+            <div><div style="font-size:13px;font-weight:600;color:var(--text)">${p.t}</div><div class="txs text-3">${p.d}</div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--teal);margin-bottom:8px">💡 Insight AI</div>
+        <div style="font-size:13.5px;line-height:1.7;color:var(--text2)">
+          Le lead provenienti da <strong style="color:var(--text)">Meta Ads</strong> mostrano un tasso di conversione del 18% superiore rispetto alla media.
+          La regione <strong style="color:var(--text)">Lombardia</strong> è la più performante con ${ST.leads.filter(l=>l.region==='Lombardia').length} lead attive.
+          Si consiglia di aumentare il budget della campagna "Lead Gen Primavera" del 15% per massimizzare il ROI.
+        </div>
+      </div>`;
+  },1800);
+}
+
+// ===================== AUTOMATIONS =====================
+function renderAutos(){
+  const list=document.getElementById('auto-list');
+  list.innerHTML=`
+    <button class="btn btn-p btn-sm" style="width:100%;margin-bottom:8px" onclick="newAutomation()">+ Nuova Automazione</button>
+    ${ST.automations.map(a=>`
+      <div class="auto-item ${a.id===ST.selAutoId?'sel':''}" onclick="selAuto('${a.id}')">
+        <div class="flex jb mb-4">
+          <div class="auto-name">${a.name}</div>
+          <button class="auto-toggle ${a.active?'on':'off'}" onclick="event.stopPropagation();toggleAuto('${a.id}')"></button>
+        </div>
+        <div class="auto-meta"><span>${a.nodes.length} nodi</span><span>·</span><span>${a.runs} esecuzioni</span></div>
+      </div>`).join('')}`;
+  if(ST.selAutoId)renderAutoEditor(ST.selAutoId);
+}
+
+function selAuto(id){
+  ST.selAutoId=id;ST.selNodeId=null;
+  renderAutos();
+}
+
+function toggleAuto(id){
+  const a=ST.automations.find(x=>x.id===id);
+  if(a)a.active=!a.active;
+  renderAutos();
+}
+
+function renderAutoEditor(id){
+  const auto=ST.automations.find(a=>a.id===id);
+  if(!auto)return;
+  const editor=document.getElementById('auto-editor');
+  const selNode=auto.nodes.find(n=>n.id===ST.selNodeId);
+  editor.innerHTML=`
+    <div class="auto-canvas" id="auto-canvas">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:20px">${auto.name}</div>
+      ${auto.nodes.map((node,i)=>`
+        <div class="flow-node ${node.id===ST.selNodeId?'sel-node':''}" onclick="selNode('${id}','${node.id}')">
+          <div class="fn-head">
+            <div class="fn-ico ${nodeClass(node.type)}">${node.icon}</div>
+            <div class="fn-info"><div class="fn-type">${node.type.replace(/_/g,' ')}</div><div class="fn-label">${node.label}</div></div>
+            <button class="fn-del" onclick="event.stopPropagation();delNode('${id}','${node.id}')">✕</button>
+          </div>
+          <div class="fn-body">${node.desc}</div>
+        </div>
+        ${i<auto.nodes.length-1?`<div class="conn"><div class="conn-line"></div><div class="conn-arrow"></div></div>`:''}
+        ${i===auto.nodes.length-1?`<div class="conn"><div class="conn-line"></div></div><div class="add-node-btn" onclick="showAddNode('${id}')">+</div>`:''}
+      `).join('')}
+      ${auto.nodes.length===0?`<div class="add-node-btn" onclick="showAddNode('${id}')">+</div>`:''}
+    </div>
+    <div class="auto-props">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:12px">
+        ${selNode?'Configurazione Nodo':'Aggiungi Nodo'}
+      </div>
+      ${selNode?`
+        <div class="form-g"><label class="form-lbl">Tipo</label><div class="dp-val">${selNode.type}</div></div>
+        <div class="form-g"><label class="form-lbl">Etichetta</label><input class="form-inp" value="${selNode.label}" onchange="updNode('${id}','${selNode.id}','label',this.value)"></div>
+        <div class="form-g"><label class="form-lbl">Descrizione</label><input class="form-inp" value="${selNode.desc}" onchange="updNode('${id}','${selNode.id}','desc',this.value)"></div>
+        <button class="btn btn-d btn-sm" style="width:100%;margin-top:8px" onclick="delNode('${id}','${selNode.id}')">Elimina nodo</button>
+      `:`
+        <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Scegli tipo di nodo:</div>
+        ${[
+          {type:'trigger',label:'Trigger',icon:'⚡',desc:'Evento di avvio'},
+          {type:'condition',label:'Condizione',icon:'◈',desc:'Branching'},
+          {type:'action_email_lead',label:'Email Lead',icon:'✉',desc:'Invia email'},
+          {type:'action_whatsapp',label:'WhatsApp',icon:'💬',desc:'Messaggio WA'},
+          {type:'action_update',label:'Aggiorna Lead',icon:'✎',desc:'Modifica campo'},
+          {type:'delay',label:'Attesa',icon:'⏱',desc:'Pausa temporale'},
+        ].map(t=>`<button class="palette-btn mb-8 ${nodeClass(t.type)}" onclick="addNode('${id}','${t.type}','${t.label}','${t.icon}','${t.desc}')">
+          <span>${t.icon}</span><div><div style="font-size:12px;font-weight:600">${t.label}</div><div style="font-size:10px;opacity:.7">${t.desc}</div></div>
+        </button>`).join('')}
+      `}
+    </div>`;
+}
+
+function selNode(autoId,nodeId){
+  ST.selNodeId=ST.selNodeId===nodeId?null:nodeId;
+  renderAutoEditor(autoId);
+}
+
+function delNode(autoId,nodeId){
+  const auto=ST.automations.find(a=>a.id===autoId);
+  if(auto){auto.nodes=auto.nodes.filter(n=>n.id!==nodeId);if(ST.selNodeId===nodeId)ST.selNodeId=null;renderAutoEditor(autoId);}
+}
+
+function updNode(autoId,nodeId,field,val){
+  const auto=ST.automations.find(a=>a.id===autoId);
+  const node=auto&&auto.nodes.find(n=>n.id===nodeId);
+  if(node)node[field]=val;
+}
+
+function addNode(autoId,type,label,icon,desc){
+  const auto=ST.automations.find(a=>a.id===autoId);
+  if(auto){
+    const id='n'+Date.now();
+    auto.nodes.push({id,type,label,icon,desc});
+    ST.selNodeId=id;
+    renderAutoEditor(autoId);
+    renderAutos();
+  }
+}
+
+function showAddNode(autoId){
+  ST.selNodeId=null;
+  renderAutoEditor(autoId);
+}
+
+function newAutomation(){
+  const id='au'+Date.now();
+  ST.automations.unshift({id,name:'Nuova Automazione',active:false,runs:0,nodes:[]});
+  ST.selAutoId=id;
+  renderAutos();
+}
+
+// ===================== AGENTS =====================
+function renderAgents(){
+  document.getElementById('agents-grid').innerHTML=ST.agents.map(a=>{
+    const myLeads=ST.leads.filter(l=>l.assigned_to===a.id);
+    const won=myLeads.filter(l=>l.status==='won').length;
+    return`<div class="agent-card">
+      <div class="ag-av" style="background:${a.color}">${a.initials}</div>
+      <div style="flex:1">
+        <div class="ag-name">${a.name}</div>
+        <div class="ag-email">${a.email}</div>
+        <div class="flex gap-8 mb-12">
+          <span class="src src-sito">${a.role}</span>
+          <span class="src src-referral">${a.region}</span>
+        </div>
+        <div class="ag-stats">
+          <div class="ag-stat"><div class="ag-stat-v">${myLeads.length}</div><div class="ag-stat-l">Lead</div></div>
+          <div class="ag-stat"><div class="ag-stat-v" style="color:var(--lime)">${won}</div><div class="ag-stat-l">Vinti</div></div>
+          <div class="ag-stat"><div class="ag-stat-v">${myLeads.length>0?Math.round((won/myLeads.length)*100):0}%</div><div class="ag-stat-l">Conv.</div></div>
+        </div>
+      </div>
+      <button class="btn btn-g btn-ico btn-sm" onclick="removeAgent('${a.id}')" title="Rimuovi">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function removeAgent(id){
+  if(confirm('Rimuovere questo agente?')){
+    ST.agents=ST.agents.filter(a=>a.id!==id);
+    ST.leads.forEach(l=>{if(l.assigned_to===id)l.assigned_to=null;});
+    renderAgents();
+  }
+}
+
+// ===================== LOGS =====================
+function renderLogs(){
+  document.getElementById('logs-list').innerHTML=LOGS_DATA.map(l=>
+    `<div class="act-item"><div class="act-dot" style="background:${l.color}"></div><div class="act-txt">${l.msg}</div><div class="act-time">${l.time}</div></div>`
+  ).join('');
+}
+
+// ===================== MODAL =====================
+function openModal(type){
+  ST.modalType=type;
+  const mo=document.getElementById('modal');
+  if(type==='lead'){
+    document.getElementById('modal-title').textContent='Nuova Lead';
+    document.getElementById('modal-body').innerHTML=`
+      <div class="grid2"><div class="form-g"><label class="form-lbl">Nome *</label><input class="form-inp" id="m-name" placeholder="Mario Rossi"></div>
+      <div class="form-g"><label class="form-lbl">Email</label><input class="form-inp" id="m-email" placeholder="mario@esempio.it"></div></div>
+      <div class="grid2"><div class="form-g"><label class="form-lbl">Telefono</label><input class="form-inp" id="m-phone" placeholder="+39 333 1234567"></div>
+      <div class="form-g"><label class="form-lbl">Azienda</label><input class="form-inp" id="m-company" placeholder="Azienda srl"></div></div>
+      <div class="grid2">
+        <div class="form-g"><label class="form-lbl">Fonte</label>
+          <select class="form-inp" id="m-source">
+            <option>Meta Ads</option><option>Google Ads</option><option>Sito Web</option><option>Referral</option><option>LinkedIn</option>
+          </select></div>
+        <div class="form-g"><label class="form-lbl">Regione</label>
+          <select class="form-inp" id="m-region">
+            <option>Lombardia</option><option>Lazio</option><option>Campania</option><option>Sicilia</option>
+            <option>Veneto</option><option>Piemonte</option><option>Toscana</option><option>Emilia-Romagna</option><option>Puglia</option>
+          </select></div>
+      </div>`;
+  } else if(type==='agent'){
+    document.getElementById('modal-title').textContent='Nuovo Agente';
+    document.getElementById('modal-body').innerHTML=`
+      <div class="grid2"><div class="form-g"><label class="form-lbl">Nome *</label><input class="form-inp" id="m-name" placeholder="Giulia Bianchi"></div>
+      <div class="form-g"><label class="form-lbl">Email</label><input class="form-inp" id="m-email" placeholder="g.bianchi@devlead.it"></div></div>
+      <div class="grid2">
+        <div class="form-g"><label class="form-lbl">Regione</label>
+          <select class="form-inp" id="m-region"><option>Lombardia</option><option>Lazio</option><option>Campania</option><option>Veneto</option></select></div>
+        <div class="form-g"><label class="form-lbl">Ruolo</label>
+          <select class="form-inp" id="m-role"><option>Junior</option><option>Senior</option><option>Manager</option></select></div>
+      </div>`;
+  }
+  mo.classList.add('open');
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+
+function modalConfirm(){
+  const name=document.getElementById('m-name')?.value?.trim();
+  if(!name)return;
+  if(ST.modalType==='lead'){
+    const newId=Math.max(...ST.leads.map(l=>l.id))+1;
+    ST.leads.unshift({
+      id:newId,name,
+      email:document.getElementById('m-email')?.value||'',
+      phone:document.getElementById('m-phone')?.value||'',
+      company:document.getElementById('m-company')?.value||'',
+      source:document.getElementById('m-source')?.value||'Sito Web',
+      status:'new',region:document.getElementById('m-region')?.value||'Lombardia',
+      city:'',score:Math.floor(Math.random()*30)+50,campaign:'',
+      assigned_to:null,created:new Date().toISOString().slice(0,10),pipeline:'nuovi',notes:''
+    });
+    document.getElementById('nb-leads').textContent=ST.leads.length;
+    if(ST.section==='leads')renderLeads();
+    else if(ST.section==='pipeline')renderPipeline();
+    else if(ST.section==='dashboard')renderDash();
+  } else if(ST.modalType==='agent'){
+    const initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const colors=['#7c3aed','#3b82f6','#14b8a6','#f97316','#a3e635','#ef4444'];
+    ST.agents.push({
+      id:'a'+Date.now(),name,
+      email:document.getElementById('m-email')?.value||'',
+      initials,color:colors[Math.floor(Math.random()*colors.length)],
+      leads:0,won:0,
+      region:document.getElementById('m-region')?.value||'Lombardia',
+      role:document.getElementById('m-role')?.value||'Junior'
+    });
+    if(ST.section==='agents')renderAgents();
+  }
+  closeModal();
+}
+
+// ===================== CHAT =====================
+const CHAT_RESPONSES = [
+  {k:['lead','quante','totali'],r:'Attualmente hai <strong>${count} lead</strong> nel sistema. Di queste, <strong>${new} sono nuove</strong> in attesa di contatto e <strong>${hot} sono calde</strong> (score ≥ 75).'},
+  {k:['calde','score','migliori'],r:'Le <strong>top 3 lead per score</strong>:\n<em>1. Roberto Esposito — 91</em>\n<em>2. Davide Costa — 94</em>\n<em>3. Monica Coppola — 92</em>\nTutte con alta probabilità di conversione.'},
+  {k:['campagna','meta','fonte'],r:'La fonte più performante è <strong>Meta Ads</strong> con ${meta} lead totali. Il <strong>CTR medio</strong> è del 3.2% e il <strong>CPC è €0.42</strong>. Ti consiglio di aumentare il budget del 15%.'},
+  {k:['pipeline','kanban','stadi'],r:'Pipeline attuale:\n<em>Nuovi: ${nuovi}</em> | <em>Contattati: ${cont}</em> | <em>Qualificati: ${qual}</em> | <em>Proposta: ${prop}</em> | <em>Vinti: ${won}</em>'},
+  {k:['agenti','team'],r:'Il team ha <strong>${agt} agenti</strong>. Sara Conti ha il miglior tasso di conversione (56%). 3 lead sono attualmente non assegnate.'},
+  {k:['report','riepilogo','sintesi'],r:'📊 <strong>Report rapido:</strong>\n• Lead totali: <em>${count}</em>\n• Nuovi oggi: <em>3</em>\n• Tasso conversione: <em>${conv}%</em>\n• Campagna top: <em>Lead Gen Primavera</em>\n• Regione top: <em>Lombardia</em>'},
+  {k:['urgenti','priorità','contattare'],r:'🔴 <strong>Azioni urgenti:</strong>\n1. <em>Roberto Esposito</em> — score 91, mai contattato\n2. <em>Chiara Ricci</em> — score 66, nuova da ieri\n3. <em>Matteo Silvestri</em> — non assegnato\nSuggerito: contatto entro 2 ore per i lead ad alto score.'},
+];
+
+function buildReply(tpl){
+  const won=ST.leads.filter(l=>l.status==='won').length;
+  const meta=ST.leads.filter(l=>l.source==='Meta Ads').length;
+  return tpl
+    .replace('${count}',ST.leads.length)
+    .replace('${new}',ST.leads.filter(l=>l.status==='new').length)
+    .replace('${hot}',ST.leads.filter(l=>l.score>=75).length)
+    .replace('${meta}',meta)
+    .replace('${agt}',ST.agents.length)
+    .replace('${conv}',((won/ST.leads.length)*100).toFixed(1))
+    .replace('${won}',won)
+    .replace('${nuovi}',ST.leads.filter(l=>l.pipeline==='nuovi').length)
+    .replace('${cont}',ST.leads.filter(l=>l.pipeline==='contattati').length)
+    .replace('${qual}',ST.leads.filter(l=>l.pipeline==='qualificati').length)
+    .replace('${prop}',ST.leads.filter(l=>l.pipeline==='proposta').length);
+}
+
+function getAIReply(msg){
+  const q=msg.toLowerCase();
+  for(const r of CHAT_RESPONSES){
+    if(r.k.some(k=>q.includes(k)))return buildReply(r.r);
+  }
+  return`Ho analizzato i tuoi dati. Attualmente hai <strong>${ST.leads.length} lead</strong> nel sistema. Puoi chiedermi di:\n• Analizzare le <em>campagne</em>\n• Trovare le <em>lead calde</em>\n• Vedere il <em>report completo</em>\n• Controllare la <em>pipeline</em>`;
+}
+
+function toggleChat(){
+  ST.chatOpen=!ST.chatOpen;
+  document.getElementById('chat-w').classList.toggle('open',ST.chatOpen);
+  if(ST.chatOpen&&ST.chatMsgs.length===0){
+    setTimeout(()=>addBotMsg('Ciao! 👋 Sono <strong>DevAI</strong>, il tuo assistente CRM intelligente. Posso analizzare le tue lead, campagne e performance. Come posso aiutarti?'),300);
+  }
+}
+
+function addBotMsg(html){
+  ST.chatMsgs.push({role:'bot',html});
+  renderChat();
+}
+
+function renderChat(){
+  const c=document.getElementById('chat-msgs');
+  c.innerHTML=ST.chatMsgs.map(m=>`
+    <div class="cmsg ${m.role}">
+      <div class="cb">${m.html.replace(/\n/g,'<br>')}</div>
+    </div>`).join('');
+  c.scrollTop=c.scrollHeight;
+}
+
+function sendChat(){
+  const inp=document.getElementById('chat-inp');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  ST.chatMsgs.push({role:'user',html:msg});
+  renderChat();
+  const typing=document.createElement('div');
+  typing.className='cmsg bot';
+  typing.innerHTML='<div class="cb"><div class="typing-dot"><span></span><span></span><span></span></div></div>';
+  document.getElementById('chat-msgs').appendChild(typing);
+  document.getElementById('chat-msgs').scrollTop=9999;
+  setTimeout(()=>{
+    typing.remove();
+    addBotMsg(getAIReply(msg));
+  },900+Math.random()*600);
+}
+
+// ===================== INIT =====================
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeDP();closeModal();}
+  if(e.key==='Enter'&&document.getElementById('modal').classList.contains('open'))modalConfirm();
+});
+
+// init
+render('dashboard');
+</script>
+</body>
+</html>
